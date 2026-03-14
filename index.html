@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#08051a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="星盘缘分">
+<link rel="apple-touch-icon" href="/icons/icon-152.png">
+<meta property="og:title" content="星盘缘分 · 星座命理配对">
+<meta property="og:description" content="输入生日，测测你们的星盘缘分合不合适">
+<title>星盘缘分</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Noto+Serif+SC:wght@300;400;600&family=Cinzel:wght@400;600&display=swap');
+  :root{--gold:#c9a84c;--goldL:#f0d080;--deep:#08051a;--star:#f5ecd7;--rose:#e8607a;--teal:#4ecdc4}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--deep);color:var(--star);font-family:'Noto Serif SC',serif;min-height:100vh;overflow-x:hidden}
+  .nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 25% 30%,rgba(90,40,160,0.18) 0%,transparent 65%),radial-gradient(ellipse 60% 70% at 75% 70%,rgba(40,80,160,0.12) 0%,transparent 65%)}
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:env(safe-area-inset-top,24px) 16px calc(env(safe-area-inset-bottom,0px) + 80px) 16px}
+  @keyframes twk{0%,100%{opacity:var(--o,.5);transform:scale(1)}50%{opacity:.05;transform:scale(.4)}}
+  @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .header{text-align:center;padding:20px 0 28px}
+  .sym{font-size:38px;animation:flt 4s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(201,168,76,.7));margin-bottom:10px;display:block}
+  .title{font-family:'Cinzel Decorative',serif;font-size:clamp(20px,6vw,32px);background:linear-gradient(135deg,var(--gold),var(--goldL),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.1em;margin-bottom:6px}
+  .orn{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px 0}
+  .orn-line{width:55px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .sub{font-size:10px;color:rgba(201,168,76,.45);letter-spacing:.3em;font-family:'Cinzel',serif;text-transform:uppercase}
+  .card{background:rgba(255,255,255,.035);border:1px solid rgba(201,168,76,.2);border-radius:14px;padding:18px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.05),transparent 65%);pointer-events:none}
+  .ct{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+  label{display:block;font-size:10px;letter-spacing:.18em;color:rgba(240,208,128,.45);text-transform:uppercase;margin-bottom:6px;font-family:'Cinzel',serif}
+  input[type=text],input[type=date]{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.2);border-radius:7px;color:var(--star);padding:11px 12px;font-family:'Noto Serif SC',serif;font-size:14px;outline:none;margin-bottom:14px}
+  input:focus{border-color:var(--gold);background:rgba(201,168,76,.07)}
+  input[type=date]{color-scheme:dark}
+  .gender-row{display:flex;gap:8px;margin-bottom:14px}
+  .gbtn{flex:1;padding:9px 4px;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.2);border-radius:7px;color:rgba(240,208,128,.5);font-family:'Noto Serif SC',serif;font-size:13px;cursor:pointer;text-align:center;transition:all .2s;user-select:none}
+  .gbtn.active{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--goldL)}
+  .zbox{text-align:center;padding:9px;background:rgba(201,168,76,.07);border-radius:7px;border:1px solid rgba(201,168,76,.15);min-height:46px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+  .zname{font-size:16px}.zlbl{font-size:9px;color:var(--gold);font-family:'Cinzel',serif;letter-spacing:.15em}
+  .btn{display:block;width:100%;background:linear-gradient(135deg,#6b3f10,var(--gold),#6b3f10);border:none;border-radius:50px;color:#08051a;font-family:'Cinzel',serif;font-size:13px;font-weight:600;letter-spacing:.3em;padding:15px;cursor:pointer;box-shadow:0 0 22px rgba(201,168,76,.3);text-transform:uppercase;margin-bottom:20px}
+  .btn:active{opacity:.8}
+  .btn:disabled{opacity:.5}
+  .errmsg{text-align:center;color:#f08080;font-size:12px;margin-bottom:10px;min-height:16px}
+  .loading{text-align:center;padding:28px 0;display:none}
+  .spinner{width:48px;height:48px;margin:0 auto 14px;border-radius:50%;border:2px solid rgba(201,168,76,.3);border-top-color:var(--gold);animation:spin 1.2s linear infinite}
+  .ltxt{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.25em;color:rgba(201,168,76,.55)}
+  #result{display:none;animation:fadeUp .7s ease-out}
+  .rcard{background:rgba(255,255,255,.025);border:1px solid rgba(201,168,76,.25);border-radius:18px;padding:26px 20px;position:relative;overflow:hidden}
+  .rcard::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.07),transparent 55%);pointer-events:none}
+  .couple{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .pbadge{text-align:center}
+  .psym{font-size:38px;display:block;margin-bottom:4px}
+  .pname{font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:.2em}
+  .pzod{font-size:10px;color:rgba(240,208,128,.5);margin-top:2px}
+  .pgender{font-size:10px;margin-top:3px}
+  .heart{font-size:22px;color:var(--rose);animation:pls 2s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(232,96,122,.5))}
+  .ringwrap{display:flex;flex-direction:column;align-items:center;margin-bottom:14px}
+  .ringbox{position:relative;width:120px;height:120px;margin-bottom:8px}
+  .ringbox svg{transform:rotate(-90deg)}
+  .rnum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .rval{font-family:'Cinzel Decorative',serif;font-size:28px;background:linear-gradient(135deg,var(--gold),var(--goldL));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+  .rpct{font-size:11px;color:rgba(240,208,128,.5);font-family:'Cinzel',serif}
+  .rtitle{font-family:'Cinzel Decorative',serif;font-size:14px;background:linear-gradient(135deg,var(--rose),#f090a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .divrow{display:flex;align-items:center;gap:8px;margin:16px 0 10px}
+  .divl{flex:1;height:1px;background:rgba(201,168,76,.1)}
+  .divt{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.3em;color:rgba(201,168,76,.4);white-space:nowrap}
+  .dims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .dim .dh{display:flex;justify-content:space-between;margin-bottom:5px}
+  .dlbl{font-size:9px;color:rgba(240,208,128,.55);font-family:'Cinzel',serif;letter-spacing:.12em}
+  .dsco{font-size:10px;color:var(--gold);font-family:'Cinzel',serif}
+  .dbar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+  .dfill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--goldL));transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0}
+  .agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .ablock{background:rgba(255,255,255,.03);border:1px solid rgba(201,168,76,.12);border-radius:10px;padding:12px 11px}
+  .abtitle{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.2em;color:var(--gold);margin-bottom:6px}
+  .ablock p{font-size:11px;line-height:1.85;color:rgba(240,230,200,.8)}
+  .fortune{text-align:center;padding:16px 18px;background:linear-gradient(135deg,rgba(201,168,76,.05),rgba(232,96,122,.05));border:1px solid rgba(201,168,76,.18);border-radius:10px}
+  .fortune p{font-size:12px;line-height:2;color:rgba(240,230,200,.85);font-style:italic}
+  .fortune cite{display:block;margin-top:7px;font-size:9px;color:rgba(201,168,76,.4);font-family:'Cinzel',serif;letter-spacing:.2em;font-style:normal}
+  .disc{text-align:center;margin-top:28px;font-size:9px;color:rgba(255,255,255,.16);font-family:'Cinzel',serif;letter-spacing:.12em}
+  .tag{display:inline-block;font-size:9px;padding:2px 7px;border-radius:20px;margin-top:4px;font-family:'Cinzel',serif;letter-spacing:.08em}
+  .tag-fire{background:rgba(220,80,30,.15);color:#e87050;border:1px solid rgba(220,80,30,.2)}
+  .tag-water{background:rgba(40,120,200,.15);color:#60a8e8;border:1px solid rgba(40,120,200,.2)}
+  .tag-earth{background:rgba(80,160,80,.15);color:#70b870;border:1px solid rgba(80,160,80,.2)}
+  .tag-air{background:rgba(160,130,220,.15);color:#b0a0e0;border:1px solid rgba(160,130,220,.2)}
+
+  /* ── 版权信息 ── */
+  .copyright{text-align:center;margin-top:20px;padding:14px 0 4px;border-top:1px solid rgba(201,168,76,.08)}
+  .copyright-logo{font-family:'Noto Serif SC',serif;font-size:13px;color:rgba(201,168,76,.6);letter-spacing:.08em;margin-bottom:4px}
+  .copyright-text{font-size:9px;color:rgba(255,255,255,.18);letter-spacing:.1em;font-family:'Cinzel',serif}
+
+  /* ── 缘分卡按钮 ── */
+  .card-btn{display:block;width:100%;background:linear-gradient(135deg,#3a1060,#6a2090,#3a1060);border:1px solid rgba(201,168,76,.4);border-radius:50px;color:var(--goldL);font-family:'Noto Serif SC',serif;font-size:13px;font-weight:600;letter-spacing:.15em;padding:14px;cursor:pointer;margin-top:16px;text-align:center}
+  .card-btn:active{opacity:.8}
+
+  /* ── 缘分卡弹层 ── */
+  #cardModal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px}
+  #cardModal.show{display:flex}
+  .modal-inner{width:100%;max-width:360px;position:relative}
+  .modal-close{position:absolute;top:-40px;right:0;background:none;border:none;color:rgba(255,255,255,.6);font-size:28px;cursor:pointer;padding:4px 10px;line-height:1}
+  .modal-hint{text-align:center;color:rgba(255,255,255,.45);font-size:11px;margin-top:14px;letter-spacing:.1em}
+
+  /* ── 缘分卡本体（Canvas 渲染目标）── */
+  #shareCard{width:340px;border-radius:18px;overflow:hidden;background:#08051a;position:relative;margin:0 auto}
+  .sc-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 30% 30%,rgba(100,50,200,.3) 0%,transparent 60%),radial-gradient(ellipse 70% 70% at 70% 70%,rgba(40,80,180,.2) 0%,transparent 60%);pointer-events:none}
+  .sc-body{position:relative;z-index:2;padding:28px 24px 0}
+  .sc-header{text-align:center;margin-bottom:20px}
+  .sc-gem{font-size:11px;color:rgba(201,168,76,.5);letter-spacing:.3em;margin-bottom:8px}
+  .sc-htitle{font-family:'Noto Serif SC',serif;font-size:22px;font-weight:600;background:linear-gradient(135deg,#c9a84c,#f0d080);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.12em;margin-bottom:4px}
+  .sc-hsub{font-size:9px;color:rgba(201,168,76,.4);letter-spacing:.25em;font-family:'Cinzel',serif;text-transform:uppercase}
+  .sc-couple{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
+  .sc-person{text-align:center}
+  .sc-psym{font-size:36px;display:block;filter:drop-shadow(0 0 8px rgba(201,168,76,.5))}
+  .sc-pname{font-size:11px;color:var(--goldL);font-family:'Noto Serif SC',serif;margin-top:3px}
+  .sc-pzod{font-size:10px;color:rgba(240,208,128,.5);margin-top:1px}
+  .sc-heart{font-size:20px;color:var(--rose);filter:drop-shadow(0 0 6px rgba(232,96,122,.6))}
+  .sc-score-wrap{text-align:center;margin-bottom:18px}
+  .sc-score-num{font-family:'Noto Serif SC',serif;font-size:52px;font-weight:700;background:linear-gradient(135deg,#c9a84c,#f0d080);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+  .sc-score-lbl{font-size:10px;color:rgba(240,208,128,.5);letter-spacing:.2em;font-family:'Cinzel',serif;margin-top:2px}
+  .sc-title-badge{display:inline-block;border:1px solid rgba(201,168,76,.35);border-radius:20px;padding:5px 18px;font-family:'Noto Serif SC',serif;font-size:14px;color:var(--goldL);letter-spacing:.12em;margin-top:8px;background:rgba(201,168,76,.08)}
+  .sc-dims{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+  .sc-dim{background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.1);border-radius:8px;padding:8px 10px}
+  .sc-dlbl{font-size:9px;color:rgba(240,208,128,.5);letter-spacing:.1em;margin-bottom:5px}
+  .sc-dbar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-bottom:3px}
+  .sc-dfill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--goldL))}
+  .sc-dnum{font-size:11px;color:var(--gold);font-family:'Cinzel',serif;text-align:right}
+  .sc-fortune{text-align:center;padding:12px 16px;background:rgba(201,168,76,.06);border-top:1px solid rgba(201,168,76,.12);border-bottom:1px solid rgba(201,168,76,.12);margin-bottom:0}
+  .sc-fortune p{font-size:11px;line-height:1.9;color:rgba(240,230,200,.8);font-style:italic}
+  /* ── 底部推广条 ── */
+  .sc-footer{background:linear-gradient(135deg,#0e0525,#1a0840);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(201,168,76,.15)}
+  .sc-footer-left{}
+  .sc-footer-brand{font-family:'Noto Serif SC',serif;font-size:13px;color:var(--goldL);letter-spacing:.08em;margin-bottom:2px}
+  .sc-footer-cta{font-size:10px;color:rgba(240,208,128,.5);letter-spacing:.05em}
+  .sc-footer-right{text-align:right}
+  .sc-footer-tag{font-size:9px;color:rgba(255,255,255,.2);letter-spacing:.08em}
+  .sc-footer-app{font-size:11px;color:rgba(201,168,76,.6);letter-spacing:.1em;margin-top:1px}
+
+  /* ── 启动闪屏 ── */
+  #splash{position:fixed;inset:0;z-index:999;background:#08051a;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s ease}
+  #splash.hide{opacity:0;visibility:hidden}
+  .splash-nebula{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(100,50,180,0.25) 0%,transparent 70%);pointer-events:none}
+  @keyframes splashStar{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.9;transform:scale(1.3)}}
+  @keyframes splashIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes splashRing{from{stroke-dashoffset:251}to{stroke-dashoffset:0}}
+  @keyframes splashFade{0%{opacity:0}40%{opacity:1}80%{opacity:1}100%{opacity:0}}
+  .splash-ring{animation:splashRing 1.8s cubic-bezier(.4,0,.2,1) forwards}
+  .splash-icon{font-size:52px;filter:drop-shadow(0 0 22px rgba(201,168,76,.8));animation:splashIn .7s ease both;animation-delay:.3s;opacity:0;margin-bottom:24px}
+  .splash-title{font-family:'Noto Serif SC',serif;font-size:30px;font-weight:600;background:linear-gradient(135deg,#c9a84c,#f0d080,#c9a84c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.15em;animation:splashIn .7s ease both;animation-delay:.5s;opacity:0;margin-bottom:8px}
+  .splash-sub{font-family:'Cinzel',serif;font-size:10px;color:rgba(201,168,76,.45);letter-spacing:.35em;text-transform:uppercase;animation:splashIn .7s ease both;animation-delay:.7s;opacity:0;margin-bottom:40px}
+  .splash-divider{display:flex;align-items:center;gap:12px;margin-bottom:36px;animation:splashIn .7s ease both;animation-delay:.8s;opacity:0}
+  .splash-dline{width:50px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.4),transparent)}
+  .splash-gem{color:rgba(201,168,76,.5);font-size:10px}
+  .splash-brand{text-align:center;animation:splashIn .7s ease both;animation-delay:1s;opacity:0}
+  .splash-brand-label{font-size:10px;color:rgba(255,255,255,.25);letter-spacing:.2em;font-family:'Cinzel',serif;margin-bottom:5px}
+  .splash-brand-name{font-family:'Noto Serif SC',serif;font-size:16px;color:rgba(201,168,76,.75);letter-spacing:.12em}
+  .splash-copy{position:absolute;bottom:32px;font-size:9px;color:rgba(255,255,255,.15);font-family:'Cinzel',serif;letter-spacing:.15em;animation:splashIn .5s ease both;animation-delay:1.2s;opacity:0}
+  /* ── iOS 安装提示条 ── */
+  .ios-banner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:300;background:rgba(14,5,37,.97);border-top:1px solid rgba(201,168,76,.3);padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center}
+  .ios-banner p{font-size:13px;color:rgba(240,230,200,.9);line-height:1.7;margin-bottom:4px}
+  .ios-banner .arr{font-size:18px;color:var(--gold)}
+  .ios-close{position:absolute;top:10px;right:14px;background:none;border:none;color:rgba(255,255,255,.4);font-size:22px;cursor:pointer;padding:4px}
+</style>
+</head>
+<body>
+
+<!-- ── iOS 安装提示条 ── -->
+<div class="ios-banner" id="iosBanner">
+  <button class="ios-close" onclick="document.getElementById('iosBanner').style.display='none'">×</button>
+  <p>想把「星盘缘分」添加到手机桌面？<br>点底部 <span class="arr">⎙</span> 分享 → 选「添加到主屏幕」</p>
+</div>
+
+<!-- ── 启动闪屏 ── -->
+<div id="splash">
+  <div class="splash-nebula"></div>
+  <!-- 背景星点 -->
+  <div id="splashStars"></div>
+  <!-- 圆环 -->
+  <svg width="160" height="160" viewBox="0 0 160 160" style="position:absolute;opacity:.18;transform:rotate(-90deg)">
+    <circle cx="80" cy="80" r="40" fill="none" stroke="rgba(201,168,76,.6)" stroke-width="1"/>
+    <circle cx="80" cy="80" r="60" fill="none" stroke="rgba(201,168,76,.3)" stroke-width="0.5"/>
+    <circle cx="80" cy="80" r="72" fill="none" stroke="rgba(201,168,76,.15)" stroke-width="0.5"
+      stroke-dasharray="251" stroke-dashoffset="251" class="splash-ring"/>
+  </svg>
+  <!-- 主内容 -->
+  <div class="splash-icon">✦</div>
+  <div class="splash-title">星盘缘分</div>
+  <div class="splash-sub">Celestial Love Compatibility</div>
+  <div class="splash-divider">
+    <div class="splash-dline"></div>
+    <span class="splash-gem">◆</span>
+    <div class="splash-dline"></div>
+  </div>
+  <div class="splash-brand">
+    <div class="splash-brand-label">出品方</div>
+    <div class="splash-brand-name">于雷讲故事</div>
+  </div>
+  <div class="splash-copy">© 2025 于雷讲故事 · 保留所有权利</div>
+</div>
+
+<div class="nebula"></div>
+<div id="stars"></div>
+<div class="wrap">
+  <div class="header">
+    <span class="sym">✦</span>
+    <div class="title">星盘缘分</div>
+    <div class="orn"><div class="orn-line"></div><span style="color:var(--gold);font-size:10px">◆</span><div class="orn-line"></div></div>
+    <div class="sub">Celestial Love Compatibility</div>
+  </div>
+
+  <div class="card">
+    <div class="ct"><span style="font-size:15px">☽</span> 你的信息</div>
+    <label>昵称</label>
+    <input type="text" id="n1" placeholder="你的名字" maxlength="10">
+    <label>性别</label>
+    <div class="gender-row">
+      <div class="gbtn active" onclick="selG(1,'男',this)">♂ 男</div>
+      <div class="gbtn" onclick="selG(1,'女',this)">♀ 女</div>
+      <div class="gbtn" onclick="selG(1,'其他',this)">⚧ 其他</div>
+    </div>
+    <label>出生日期</label>
+    <input type="date" id="b1" onchange="updZ('z1',this.value)">
+    <label>星座</label>
+    <div class="zbox" id="z1"><span style="font-size:10px;color:rgba(201,168,76,.3);font-family:'Cinzel',serif;letter-spacing:.1em">选择生日自动识别</span></div>
+  </div>
+
+  <div class="card">
+    <div class="ct"><span style="font-size:15px" id="icon2">♀</span> 他/她的信息</div>
+    <label>昵称</label>
+    <input type="text" id="n2" placeholder="他/她的名字" maxlength="10">
+    <label>性别</label>
+    <div class="gender-row">
+      <div class="gbtn" onclick="selG(2,'男',this)">♂ 男</div>
+      <div class="gbtn active" onclick="selG(2,'女',this)">♀ 女</div>
+      <div class="gbtn" onclick="selG(2,'其他',this)">⚧ 其他</div>
+    </div>
+    <label>出生日期</label>
+    <input type="date" id="b2" onchange="updZ('z2',this.value)">
+    <label>星座</label>
+    <div class="zbox" id="z2"><span style="font-size:10px;color:rgba(201,168,76,.3);font-family:'Cinzel',serif;letter-spacing:.1em">选择生日自动识别</span></div>
+  </div>
+
+  <div class="errmsg" id="err"></div>
+  <button class="btn" id="btn" onclick="analyze()">✦ 测算缘分 ✦</button>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="ltxt" style="margin-top:14px">正在翻阅星盘，解读命理中…</div>
+  </div>
+
+  <div id="result"></div>
+
+  <!-- 版权信息 -->
+  <div class="copyright">
+    <div class="copyright-logo">于雷讲故事 出品</div>
+    <div class="copyright-text">© 2025 于雷讲故事 · 保留所有权利 · 未经授权不得转载或二次分发</div>
+  </div>
+  <div class="disc">✦ 纯属娱乐，星象仅供参考，缘分终需你们共同书写 ✦</div>
+</div>
+
+<!-- ── 缘分卡弹层 ── -->
+<div id="cardModal" onclick="closeCardModal(event)">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="document.getElementById('cardModal').classList.remove('show')">×</button>
+
+    <!-- 缘分卡 -->
+    <div id="shareCard">
+      <div class="sc-bg"></div>
+      <div id="scStars"></div>
+      <div class="sc-body">
+        <div class="sc-header">
+          <div class="sc-gem">✦ &nbsp; ◆ &nbsp; ✦</div>
+          <div class="sc-htitle">星盘缘分</div>
+          <div class="sc-hsub">Celestial Love Compatibility</div>
+        </div>
+        <div class="sc-couple">
+          <div class="sc-person">
+            <span class="sc-psym" id="sc-sym1">♏</span>
+            <div class="sc-pname" id="sc-name1">你</div>
+            <div class="sc-pzod" id="sc-zod1">天蝎座</div>
+          </div>
+          <span class="sc-heart">♥</span>
+          <div class="sc-person">
+            <span class="sc-psym" id="sc-sym2">♓</span>
+            <div class="sc-pname" id="sc-name2">TA</div>
+            <div class="sc-pzod" id="sc-zod2">双鱼座</div>
+          </div>
+        </div>
+        <div class="sc-score-wrap">
+          <div class="sc-score-num" id="sc-score">93</div>
+          <div class="sc-score-lbl">缘分指数</div>
+          <div><span class="sc-title-badge" id="sc-badge">✦ 灵魂双生 ✦</span></div>
+        </div>
+        <div class="sc-dims" id="sc-dims"></div>
+        <div class="sc-fortune"><p id="sc-fortune">星河流转，你与她的名字早已刻在同一颗星上。</p></div>
+      </div>
+      <div class="sc-footer">
+        <div class="sc-footer-left">
+          <div class="sc-footer-brand">于雷讲故事</div>
+          <div class="sc-footer-cta">关注公众号，我也测缘分 ✦</div>
+        </div>
+        <div class="sc-footer-right">
+          <div class="sc-footer-tag">出品方</div>
+          <div class="sc-footer-app">星盘缘分 App</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-hint">📸 长按图片保存，分享到朋友圈 / 小红书</div>
+  </div>
+</div>
+
+<script>
+// ── Service Worker（PWA 离线支持）──
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));
+}
+
+// ── iOS 安装提示（Safari only，非 standalone）──
+(function(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.navigator.standalone;
+  const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  if(isIOS&&!isStandalone&&isSafari){
+    setTimeout(()=>{document.getElementById('iosBanner').style.display='block';},3500);
+  }
+})();
+
+// ── 启动闪屏星点 ──
+const ss=document.getElementById('splashStars');
+for(let i=0;i<60;i++){
+  const s=document.createElement('div');
+  const sz=Math.random()*1.8+.3;
+  Object.assign(s.style,{position:'absolute',left:Math.random()*100+'%',top:Math.random()*100+'%',width:sz+'px',height:sz+'px',borderRadius:'50%',background:'white',animation:`splashStar ${2+Math.random()*3}s ease-in-out infinite`,animationDelay:Math.random()*4+'s',opacity:(.1+Math.random()*.5)});
+  ss.appendChild(s);
+}
+// 闪屏消失（2.2秒后淡出）
+setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); },2200);
+
+// Stars
+const sf=document.getElementById('stars');
+for(let i=0;i<100;i++){
+  const s=document.createElement('div');
+  const sz=Math.random()*2+.4;
+  Object.assign(s.style,{position:'fixed',left:Math.random()*100+'%',top:Math.random()*100+'%',width:sz+'px',height:sz+'px',borderRadius:'50%',background:'white',animation:`twk ${2+Math.random()*4}s ease-in-out infinite`,animationDelay:Math.random()*6+'s','--o':(.1+Math.random()*.6)});
+  sf.appendChild(s);
+}
+
+const gender={1:'男',2:'女'};
+function selG(p,v,el){
+  gender[p]=v;
+  el.closest('.gender-row').querySelectorAll('.gbtn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  if(p===2)document.getElementById('icon2').textContent={男:'♂',女:'♀',其他:'⚧'}[v];
+}
+
+const Z=[
+  {n:'摩羯座',s:'♑',el:'土',q:'开创',sm:12,sd:22,em:1,ed:19},
+  {n:'水瓶座',s:'♒',el:'风',q:'固定',sm:1,sd:20,em:2,ed:18},
+  {n:'双鱼座',s:'♓',el:'水',q:'变动',sm:2,sd:19,em:3,ed:20},
+  {n:'白羊座',s:'♈',el:'火',q:'开创',sm:3,sd:21,em:4,ed:19},
+  {n:'金牛座',s:'♉',el:'土',q:'固定',sm:4,sd:20,em:5,ed:20},
+  {n:'双子座',s:'♊',el:'风',q:'变动',sm:5,sd:21,em:6,ed:20},
+  {n:'巨蟹座',s:'♋',el:'水',q:'开创',sm:6,sd:21,em:7,ed:22},
+  {n:'狮子座',s:'♌',el:'火',q:'固定',sm:7,sd:23,em:8,ed:22},
+  {n:'处女座',s:'♍',el:'土',q:'变动',sm:8,sd:23,em:9,ed:22},
+  {n:'天秤座',s:'♎',el:'风',q:'开创',sm:9,sd:23,em:10,ed:22},
+  {n:'天蝎座',s:'♏',el:'水',q:'固定',sm:10,sd:23,em:11,ed:21},
+  {n:'射手座',s:'♐',el:'火',q:'变动',sm:11,sd:22,em:12,ed:21},
+];
+function getZ(ds){
+  if(!ds)return null;
+  const d=new Date(ds),m=d.getMonth()+1,day=d.getDate();
+  for(const z of Z){
+    if(z.sm>z.em){if((m===z.sm&&day>=z.sd)||m>z.sm||m<z.em||(m===z.em&&day<=z.ed))return z;}
+    else if((m===z.sm&&day>=z.sd)||(m===z.em&&day<=z.ed))return z;
+  }
+  return Z[0];
+}
+function lpn(ds){
+  let s=ds.replace(/-/g,'').split('').map(Number).reduce((a,b)=>a+b,0);
+  while(s>9&&![11,22,33].includes(s))s=String(s).split('').map(Number).reduce((a,b)=>a+b,0);
+  return s;
+}
+function updZ(id,ds){
+  const z=getZ(ds),box=document.getElementById(id);
+  if(!z)return;
+  box.innerHTML=`<span class="zname">${z.s} ${z.n}</span><span class="zlbl">${z.el}象 · ${z.q}宫</span>`;
+}
+
+const EL={火火:88,火风:91,火土:65,火水:62,风风:86,风火:91,风土:68,风水:72,土土:84,土水:89,土火:65,土风:68,水水:82,水土:89,水风:72,水火:62};
+const QS={'开创开创':70,'开创固定':82,'开创变动':78,'固定固定':72,'固定开创':82,'固定变动':80,'变动变动':75,'变动开创':78,'变动固定':80};
+const PAIR={白羊座狮子座:95,狮子座白羊座:95,白羊座射手座:93,射手座白羊座:93,金牛座处女座:92,处女座金牛座:92,金牛座摩羯座:91,摩羯座金牛座:91,双子座天秤座:93,天秤座双子座:93,双子座水瓶座:91,水瓶座双子座:91,巨蟹座天蝎座:92,天蝎座巨蟹座:92,巨蟹座双鱼座:91,双鱼座巨蟹座:91,狮子座射手座:90,射手座狮子座:90,处女座摩羯座:90,摩羯座处女座:90,天秤座水瓶座:92,水瓶座天秤座:92,天蝎座双鱼座:93,双鱼座天蝎座:93,白羊座天秤座:78,天秤座白羊座:78,金牛座天蝎座:76,天蝎座金牛座:76,双子座射手座:75,射手座双子座:75,巨蟹座摩羯座:74,摩羯座巨蟹座:74,狮子座水瓶座:73,水瓶座狮子座:73,处女座双鱼座:72,双鱼座处女座:72,白羊座巨蟹座:66,巨蟹座白羊座:66,天蝎座狮子座:69,狮子座天蝎座:69};
+const LP={11:95,12:70,13:65,14:85,15:75,16:60,17:80,18:70,19:65,21:70,22:95,23:78,24:72,25:82,26:88,27:68,28:85,29:76,31:65,32:78,33:95,34:80,35:92,36:70,37:86,38:72,39:88,41:85,42:72,43:80,44:95,45:68,46:88,47:74,48:92,49:70,51:75,52:82,53:92,54:68,55:95,56:72,57:88,58:66,59:90,61:60,62:88,63:70,64:88,65:72,66:95,67:76,68:90,69:82,71:80,72:68,73:86,74:74,75:88,76:76,77:95,78:72,79:84,81:70,82:85,83:72,84:92,85:66,86:90,87:72,88:95,89:76,91:65,92:76,93:88,94:70,95:90,96:82,97:84,98:76,99:95};
+function lpc(a,b){return LP[+(''+a+b)]||LP[+(''+b+a)]||75;}
+
+const DIM={火火:{心灵感应:88,激情指数:96,默契程度:82,长久稳定:72},火风:{心灵感应:86,激情指数:92,默契程度:90,长久稳定:80},火土:{心灵感应:62,激情指数:78,默契程度:68,长久稳定:80},火水:{心灵感应:70,激情指数:85,默契程度:65,长久稳定:60},风风:{心灵感应:92,激情指数:84,默契程度:90,长久稳定:74},风土:{心灵感应:68,激情指数:72,默契程度:75,长久稳定:84},风水:{心灵感应:78,激情指数:76,默契程度:72,长久稳定:70},土土:{心灵感应:80,激情指数:74,默契程度:88,长久稳定:92},土水:{心灵感应:88,激情指数:80,默契程度:86,长久稳定:90},水水:{心灵感应:94,激情指数:82,默契程度:85,长久稳定:80}};
+function getDims(e1,e2){const b=DIM[e1+e2]||DIM[e2+e1]||{心灵感应:75,激情指数:75,默契程度:75,长久稳定:75};return Object.fromEntries(Object.entries(b).map(([k,v])=>[k,Math.min(99,Math.max(55,v+Math.floor(Math.random()*8-4)))]));}
+
+const TXT={火火:{s:'两颗热烈的心相遇，彼此点燃，激情四射，永远充满新鲜感与冒险精神，人生因彼此变得更加绚烂。',c:'同为火象，容易争强好胜，各执己见。建议学会适当退让，给对方留一片天空，避免激烈碰撞。'},火风:{s:'风助火势，你们天生相契。风象的灵动为火象注入灵感，火象的热情点燃风象的梦想，配合近乎完美。',c:'风象的多变有时让火象感到捉摸不定，建议多一份耐心，享受彼此带来的变化而非抗拒。'},火土:{s:'土象的稳重为火象的冲劲提供了落地的根基，互补之间藏着深厚的依赖与信任。',c:'节奏差异较大，火象追求速度，土象偏爱稳定，需耐心磨合彼此的生活步调。'},火水:{s:'水与火相遇，既是考验也是成长。深情的水象与热烈的火象能在摩擦中激发出彼此最真实的情感。',c:'情绪表达方式差异明显，需大量沟通与包容。遇事冷静先于行动，是维系感情的关键。'},风风:{s:'两颗灵动的心，话题永远聊不完，思维相互激荡，关系清爽自在，充满智识的愉悦与心灵交流。',c:'都倾向于回避深层情绪，建议偶尔放下理性，勇敢表达内心深处的温柔与需求。'},风土:{s:'土象的踏实给了风象安全感，风象的创意为土象打开新世界的大门，互补让彼此更完整。',c:'生活方式与价值观略有分歧，需尊重彼此对稳定与自由的不同需求，寻找共同的平衡点。'},风水:{s:'水象的感性滋养了风象的理性，风象的逻辑帮助水象理清情绪，两者相辅相成，关系细腻温暖。',c:'风象容易忽视情感细节，水象过于敏感，需彼此多一份察觉，让理解先于判断。'},土土:{s:'共同的踏实与务实让你们建立起坚固的情感根基，双方对长久关系的承诺是彼此最大的安全感。',c:'有时过于保守，容易陷入固定模式。建议定期制造新鲜感，为稳固的感情注入活力。'},土水:{s:'水象的温柔滋润了土象的内心，土象的稳固给了水象永久的依靠，彼此深深理解对方的需要。',c:'土象偶尔显得过于实际，水象情绪波动时需要更多包容。情感表达上宜更主动坦诚。'},水水:{s:'心灵感应极强，两人常常无需言语便懂得彼此。深度的情感连结让这段关系充满浪漫与灵魂共鸣。',c:'双方都情感丰富，容易相互影响情绪，需培养独立空间，避免情绪的共振演变为内耗。'}};
+function getTxt(e1,e2){return TXT[e1+e2]||TXT[e2+e1]||TXT['土水'];}
+
+const FORTUNES=['两颗星辰相遇，并非偶然，那是宇宙在亿万年前埋下的伏笔。','你的名字，是我走过星河时，心里第一个念起的词。','命理说，有些人天生便是彼此的归宿，而遇见，只是序章。','星盘相交之处，便是缘分生根之所。','月亮知道，你们之间，有一条看不见却断不开的线。','在所有可能的宇宙里，你们选择了同一个时空相遇。','星象从不说谎——当两颗心朝同一方向跳动时，便是天意。','缘分是星河织就的锁链，轻不可见，却牢不可破。'];
+function getTitle(s){
+  if(s>=92)return['天作之合','命中注定','灵魂双生','星河共渡'][Math.floor(Math.random()*4)];
+  if(s>=85)return['缘定三生','心心相印','相得益彰','星盘共鸣'][Math.floor(Math.random()*4)];
+  if(s>=75)return['有情有缘','互补相生','温柔磨合','渐入佳境'][Math.floor(Math.random()*4)];
+  return['磨砺同行','有缘千里','相互成就','共同成长'][Math.floor(Math.random()*4)];
+}
+
+function analyze(){
+  const b1=document.getElementById('b1').value,b2=document.getElementById('b2').value;
+  const n1=document.getElementById('n1').value.trim()||'你',n2=document.getElementById('n2').value.trim()||'TA';
+  const err=document.getElementById('err');
+  if(!b1||!b2){err.textContent='✦ 请填写两人的出生日期 ✦';setTimeout(()=>err.textContent='',3000);return;}
+  const z1=getZ(b1),z2=getZ(b2),lp1=lpn(b1),lp2=lpn(b2);
+  document.getElementById('loading').style.display='block';
+  document.getElementById('result').style.display='none';
+  document.getElementById('btn').disabled=true;
+  setTimeout(()=>{
+    const elS=EL[z1.el+z2.el]||EL[z2.el+z1.el]||72;
+    const qS=QS[z1.q+z2.q]||78;
+    const pS=PAIR[z1.n+z2.n]||null;
+    const lpS=lpc(lp1,lp2);
+    let total=pS?Math.round(pS*.5+elS*.25+lpS*.15+qS*.1):Math.round(elS*.45+qS*.25+lpS*.2+70*.1);
+    total=Math.min(99,Math.max(58,total+Math.floor(Math.random()*4-2)));
+    const dims=getDims(z1.el,z2.el);
+    const txt=getTxt(z1.el,z2.el);
+    const fortune=FORTUNES[Math.floor(Math.random()*FORTUNES.length)];
+    const title=getTitle(total);
+    showResult({n1,n2,z1,z2,lp1,lp2,total,dims,txt,fortune,title,g1:gender[1],g2:gender[2]});
+    document.getElementById('loading').style.display='none';
+    document.getElementById('btn').disabled=false;
+  },1400);
+}
+
+function gCol(g){return{男:'#80b0f0',女:'#f090b8',其他:'#c0a0e8'}[g]||'#c9a84c';}
+function elTag(e){return{火:'fire',水:'water',土:'earth',风:'air'}[e]||'fire';}
+
+// 缘分卡星点
+(function(){
+  const sc=document.getElementById('scStars');
+  if(!sc)return;
+  sc.style.cssText='position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden';
+  for(let i=0;i<50;i++){
+    const s=document.createElement('div');
+    const sz=Math.random()*1.6+.3;
+    Object.assign(s.style,{position:'absolute',left:Math.random()*100+'%',top:Math.random()*100+'%',width:sz+'px',height:sz+'px',borderRadius:'50%',background:'white',opacity:(.08+Math.random()*.35)});
+    sc.appendChild(s);
+  }
+})();
+
+function closeCardModal(e){if(e.target===document.getElementById('cardModal'))document.getElementById('cardModal').classList.remove('show');}
+
+function showShareCard(data){
+  const {n1,n2,z1,z2,total,dims,fortune,title} = data;
+  document.getElementById('sc-sym1').textContent=z1.s;
+  document.getElementById('sc-name1').textContent=n1;
+  document.getElementById('sc-zod1').textContent=z1.n;
+  document.getElementById('sc-sym2').textContent=z2.s;
+  document.getElementById('sc-name2').textContent=n2;
+  document.getElementById('sc-zod2').textContent=z2.n;
+  document.getElementById('sc-score').textContent=total;
+  document.getElementById('sc-badge').textContent='✦ '+title+' ✦';
+  document.getElementById('sc-fortune').textContent=fortune;
+  // dims
+  const dimKeys=Object.keys(dims);
+  document.getElementById('sc-dims').innerHTML=dimKeys.map(k=>`
+    <div class="sc-dim">
+      <div class="sc-dlbl">${k}</div>
+      <div class="sc-dbar"><div class="sc-dfill" style="width:${dims[k]}%"></div></div>
+      <div class="sc-dnum">${dims[k]}</div>
+    </div>`).join('');
+  document.getElementById('cardModal').classList.add('show');
+}
+
+function showResult({n1,n2,z1,z2,lp1,lp2,total,dims,txt,fortune,title,g1,g2}){
+  const circ=2*Math.PI*48;
+  const offset=circ*(1-total/100);
+  const dimsHTML=Object.entries(dims).map(([k,v])=>`<div class="dim"><div class="dh"><span class="dlbl">${k}</span><span class="dsco">${v}</span></div><div class="dbar"><div class="dfill" data-w="${v}"></div></div></div>`).join('');
+  const badge=(z,n,lp,g)=>`<div class="pbadge"><span class="psym">${z.s}</span><div class="pname">${n}</div><div class="pzod">${z.n} · ${lp}号</div><div class="pgender" style="color:${gCol(g)}">${{男:'♂',女:'♀',其他:'⚧'}[g]} ${g}</div><div><span class="tag tag-${elTag(z.el)}">${z.el}象</span></div></div>`;
+  // 把本次结果存起来供缘分卡用
+  window._lastResult={n1,n2,z1,z2,total,dims,fortune,title};
+  document.getElementById('result').innerHTML=`
+    <div class="rcard">
+      <div style="text-align:center;margin-bottom:18px">
+        <div class="couple">${badge(z1,n1,lp1,g1)}<span class="heart">♥</span>${badge(z2,n2,lp2,g2)}</div>
+        <div class="ringwrap">
+          <div class="ringbox">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4ecdc4"/><stop offset="100%" stop-color="#f0d080"/></linearGradient></defs>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="7"/>
+              <circle id="ring" cx="60" cy="60" r="48" fill="none" stroke="url(#sg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" style="transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)"/>
+            </svg>
+            <div class="rnum"><span class="rval" id="rval">0</span><span class="rpct">分</span></div>
+          </div>
+          <div class="rtitle">✦ ${title} ✦</div>
+        </div>
+      </div>
+      <div class="divrow"><div class="divl"></div><span class="divt">维度解析</span><div class="divl"></div></div>
+      <div class="dims">${dimsHTML}</div>
+      <div class="divrow"><div class="divl"></div><span class="divt">星盘洞察</span><div class="divl"></div></div>
+      <div class="agrid">
+        <div class="ablock"><div class="abtitle">✦ 缘分优势</div><p>${txt.s}</p></div>
+        <div class="ablock"><div class="abtitle">◈ 相处提示</div><p>${txt.c}</p></div>
+      </div>
+      <div class="fortune"><p>「 ${fortune} 」</p><cite>— 星盘箴言</cite></div>
+      <button class="card-btn" onclick="showShareCard(window._lastResult)">🌙 生成专属缘分卡 · 分享给TA</button>
+    </div>`;
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{
+    document.getElementById('ring').style.strokeDashoffset=offset;
+    let c=0;const t=setInterval(()=>{c++;document.getElementById('rval').textContent=c;if(c>=total)clearInterval(t);},1500/total);
+    document.querySelectorAll('.dfill').forEach(b=>{b.style.width=b.dataset.w+'%'});
+  },120);
+}
+</script>
+</body>
+</html>
