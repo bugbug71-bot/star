@@ -2,16 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#08051a">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="星盘缘分">
-<link rel="apple-touch-icon" href="/icons/icon-152.png">
-<meta property="og:title" content="星盘缘分 · 星座命理配对">
-<meta property="og:description" content="输入生日，测测你们的星盘缘分合不合适">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>星盘缘分</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Noto+Serif+SC:wght@300;400;600&family=Cinzel:wght@400;600&display=swap');
@@ -20,7 +11,7 @@
   html,body{background:var(--deep);color:var(--star);font-family:'Noto Serif SC',serif;min-height:100vh;overflow-x:hidden}
   .nebula{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 25% 30%,rgba(90,40,160,0.18) 0%,transparent 65%),radial-gradient(ellipse 60% 70% at 75% 70%,rgba(40,80,160,0.12) 0%,transparent 65%)}
   #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
-  .wrap{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:env(safe-area-inset-top,24px) 16px calc(env(safe-area-inset-bottom,0px) + 80px) 16px}
+  .wrap{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:24px 16px 80px}
   @keyframes twk{0%,100%{opacity:var(--o,.5);transform:scale(1)}50%{opacity:.05;transform:scale(.4)}}
   @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   @keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
@@ -161,20 +152,93 @@
   .splash-brand-label{font-size:10px;color:rgba(255,255,255,.25);letter-spacing:.2em;font-family:'Cinzel',serif;margin-bottom:5px}
   .splash-brand-name{font-family:'Noto Serif SC',serif;font-size:16px;color:rgba(201,168,76,.75);letter-spacing:.12em}
   .splash-copy{position:absolute;bottom:32px;font-size:9px;color:rgba(255,255,255,.15);font-family:'Cinzel',serif;letter-spacing:.15em;animation:splashIn .5s ease both;animation-delay:1.2s;opacity:0}
-  /* ── iOS 安装提示条 ── */
-  .ios-banner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:300;background:rgba(14,5,37,.97);border-top:1px solid rgba(201,168,76,.3);padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center}
-  .ios-banner p{font-size:13px;color:rgba(240,230,200,.9);line-height:1.7;margin-bottom:4px}
-  .ios-banner .arr{font-size:18px;color:var(--gold)}
-  .ios-close{position:absolute;top:10px;right:14px;background:none;border:none;color:rgba(255,255,255,.4);font-size:22px;cursor:pointer;padding:4px}
+
+  /* ── 付费报告样式 ── */
+  .unlock-wrap{text-align:center;margin-top:16px;padding:18px 16px;background:linear-gradient(135deg,rgba(106,32,144,.25),rgba(58,16,96,.25));border:1px solid rgba(201,168,76,.3);border-radius:14px;position:relative;overflow:hidden}
+  .unlock-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(201,168,76,.08),transparent 70%);pointer-events:none}
+  .unlock-title{font-family:'Noto Serif SC',serif;font-size:14px;font-weight:600;color:var(--goldL);margin-bottom:4px}
+  .unlock-sub{font-size:11px;color:rgba(240,208,128,.5);margin-bottom:14px;line-height:1.7}
+  .unlock-features{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}
+  .unlock-feat{font-size:10px;padding:3px 10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.2);border-radius:20px;color:rgba(240,208,128,.7)}
+  .unlock-btn{background:linear-gradient(135deg,#7b2fb0,#c9a84c,#7b2fb0);border:none;border-radius:50px;color:#fff;font-family:'Noto Serif SC',serif;font-size:14px;font-weight:600;letter-spacing:.1em;padding:13px 36px;cursor:pointer;box-shadow:0 0 24px rgba(201,168,76,.35)}
+  .unlock-btn:active{opacity:.85}
+  .unlock-price{font-size:11px;color:rgba(255,255,255,.3);margin-top:8px}
+
+  /* ── 支付弹窗 ── */
+  #payModal{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.88);align-items:flex-end;justify-content:center;padding:0}
+  #payModal.show{display:flex}
+  .pay-sheet{width:100%;max-width:480px;background:#12082a;border-radius:20px 20px 0 0;border-top:1px solid rgba(201,168,76,.25);padding:24px 20px 40px;animation:slideUp .35s ease}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .pay-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .pay-title{font-family:'Noto Serif SC',serif;font-size:16px;font-weight:600;color:var(--goldL)}
+  .pay-close{background:none;border:none;color:rgba(255,255,255,.4);font-size:24px;cursor:pointer;padding:0 4px;line-height:1}
+  .pay-product{background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+  .pay-product-name{font-size:13px;color:var(--star);font-family:'Noto Serif SC',serif}
+  .pay-product-sub{font-size:10px;color:rgba(240,208,128,.45);margin-top:3px}
+  .pay-price{font-size:24px;font-weight:700;color:var(--gold);font-family:'Noto Serif SC',serif}
+  .pay-price span{font-size:13px}
+  .pay-step{margin-bottom:16px}
+  .pay-step-title{font-size:11px;color:rgba(201,168,76,.6);letter-spacing:.15em;font-family:'Cinzel',serif;margin-bottom:10px}
+  .pay-go-btn{display:block;width:100%;background:linear-gradient(135deg,#07c160,#09a850);border:none;border-radius:50px;color:#fff;font-family:'Noto Serif SC',serif;font-size:14px;font-weight:600;padding:14px;cursor:pointer;text-align:center;margin-bottom:16px;letter-spacing:.08em}
+  .pay-go-btn:active{opacity:.85}
+  .pay-divider{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+  .pay-divider-line{flex:1;height:1px;background:rgba(255,255,255,.08)}
+  .pay-divider-txt{font-size:10px;color:rgba(255,255,255,.25);letter-spacing:.1em}
+  .pay-input-row{display:flex;gap:8px;margin-bottom:8px}
+  .pay-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.2);border-radius:8px;color:var(--star);padding:11px 12px;font-family:'Noto Serif SC',serif;font-size:13px;outline:none}
+  .pay-input:focus{border-color:var(--gold)}
+  .pay-input::placeholder{color:rgba(255,255,255,.25)}
+  .pay-verify-btn{background:linear-gradient(135deg,#7b2fb0,#c9a84c);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:600;padding:0 16px;cursor:pointer;white-space:nowrap;font-family:'Noto Serif SC',serif}
+  .pay-verify-btn:active{opacity:.85}
+  .pay-hint{font-size:10px;color:rgba(255,255,255,.25);line-height:1.7;text-align:center}
+  .pay-err{font-size:11px;color:#f08080;text-align:center;margin-top:6px;min-height:16px}
+  .pay-success{display:none;text-align:center;padding:20px 0}
+  .pay-success-icon{font-size:44px;margin-bottom:10px;display:block}
+  .pay-success-txt{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--goldL);margin-bottom:4px}
+  .pay-success-sub{font-size:11px;color:rgba(240,208,128,.45)}
+
+  /* 付费报告内容 */
+  #paidReport{display:none;animation:fadeUp .6s ease-out;margin-top:14px}
+  .pr-section{background:rgba(255,255,255,.025);border:1px solid rgba(201,168,76,.15);border-radius:14px;padding:18px 16px;margin-bottom:12px;position:relative;overflow:hidden}
+  .pr-section::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.4),transparent)}
+  .pr-title{font-family:'Noto Serif SC',serif;font-size:13px;font-weight:600;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+  .pr-title-icon{font-size:16px}
+  .pr-text{font-size:12px;line-height:1.9;color:rgba(240,230,200,.82);margin-bottom:8px}
+  .pr-text b{color:var(--goldL)}
+  .pr-divider{height:1px;background:rgba(201,168,76,.1);margin:10px 0}
+
+  /* 五行 */
+  .wuxing-badge{text-align:center;padding:14px;background:rgba(201,168,76,.07);border-radius:10px;margin-bottom:10px}
+  .wuxing-rel{font-size:18px;font-weight:700;color:var(--goldL);font-family:'Noto Serif SC',serif;margin-bottom:4px}
+  .wuxing-score{font-size:12px;color:rgba(240,208,128,.55)}
+
+  /* 命理 */
+  .num-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .num-card{background:rgba(255,255,255,.03);border:1px solid rgba(201,168,76,.1);border-radius:9px;padding:12px 10px;text-align:center}
+  .num-val{font-size:26px;font-weight:700;color:var(--gold);font-family:'Noto Serif SC',serif}
+  .num-name{font-size:10px;color:var(--goldL);margin:2px 0}
+  .num-trait{font-size:9px;color:rgba(240,208,128,.45);line-height:1.5}
+  .num-compat-badge{text-align:center;padding:8px;background:rgba(78,205,196,.08);border:1px solid rgba(78,205,196,.2);border-radius:8px;font-size:11px;color:#4ecdc4;margin-bottom:10px}
+
+  /* 建议清单 */
+  .advice-tab-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .advice-tab{flex:1;min-width:60px;padding:6px 4px;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.15);border-radius:7px;font-size:10px;color:rgba(240,208,128,.5);text-align:center;cursor:pointer}
+  .advice-tab.active{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--goldL)}
+  .advice-list{display:none}.advice-list.show{display:block}
+  .advice-item{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(201,168,76,.07)}
+  .advice-item:last-child{border-bottom:none}
+  .advice-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:6px}
+  .advice-item p{font-size:11px;line-height:1.75;color:rgba(240,230,200,.8)}
+
+  /* 名人 */
+  .celeb-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(201,168,76,.07);align-items:flex-start}
+  .celeb-item:last-child{border-bottom:none}
+  .celeb-star{font-size:18px;flex-shrink:0}
+  .celeb-names{font-size:12px;color:var(--goldL);font-family:'Noto Serif SC',serif;margin-bottom:3px}
+  .celeb-note{font-size:10px;color:rgba(240,208,128,.5);line-height:1.6}
 </style>
 </head>
 <body>
-
-<!-- ── iOS 安装提示条 ── -->
-<div class="ios-banner" id="iosBanner">
-  <button class="ios-close" onclick="document.getElementById('iosBanner').style.display='none'">×</button>
-  <p>想把「星盘缘分」添加到手机桌面？<br>点底部 <span class="arr">⎙</span> 分享 → 选「添加到主屏幕」</p>
-</div>
 
 <!-- ── 启动闪屏 ── -->
 <div id="splash">
@@ -264,7 +328,79 @@
   <div class="disc">✦ 纯属娱乐，星象仅供参考，缘分终需你们共同书写 ✦</div>
 </div>
 
-<!-- ── 缘分卡弹层 ── -->
+<!-- ── 关注解锁弹窗 ── -->
+<div id="payModal" onclick="closePayModal(event)">
+  <div class="pay-sheet">
+    <div class="pay-header">
+      <div class="pay-title">✦ 解锁深度报告</div>
+      <button class="pay-close" onclick="document.getElementById('payModal').classList.remove('show')">×</button>
+    </div>
+
+    <div id="payBody">
+      <!-- 说明卡片 -->
+      <div class="pay-product">
+        <div>
+          <div class="pay-product-name">星盘缘分 · 深度报告</div>
+          <div class="pay-product-sub">深度相处指南 · 数字命理 · 五行分析 · 建议清单 · 名人配对</div>
+        </div>
+        <div style="font-size:20px;color:#07c160;font-weight:700;font-family:'Noto Serif SC',serif">免费</div>
+      </div>
+
+      <!-- 步骤一：关注公众号 -->
+      <div class="pay-step">
+        <div class="pay-step-title">第一步 · 关注公众号「于雷讲故事」</div>
+        <div style="background:rgba(7,193,96,.08);border:1px solid rgba(7,193,96,.25);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+          <div style="font-size:32px">📱</div>
+          <div>
+            <div style="font-size:13px;color:rgba(240,230,200,.9);font-family:'Noto Serif SC',serif;margin-bottom:3px">微信搜索公众号</div>
+            <div style="font-size:16px;font-weight:600;color:#07c160;font-family:'Noto Serif SC',serif;letter-spacing:.05em">于雷讲故事</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pay-divider">
+        <div class="pay-divider-line"></div>
+        <div class="pay-divider-txt">关注后</div>
+        <div class="pay-divider-line"></div>
+      </div>
+
+      <!-- 步骤二：发送暗号 -->
+      <div class="pay-step">
+        <div class="pay-step-title">第二步 · 在公众号对话框发送暗号</div>
+        <div style="background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:12px 16px;text-align:center;margin-bottom:10px">
+          <div style="font-size:11px;color:rgba(240,208,128,.45);margin-bottom:6px;letter-spacing:.15em;font-family:'Cinzel',serif">发送以下暗号获取解锁码</div>
+          <div style="font-size:22px;font-weight:700;color:var(--goldL);letter-spacing:.2em;font-family:'Noto Serif SC',serif">大吉大利</div>
+          <div style="font-size:10px;color:rgba(240,208,128,.35);margin-top:4px">公众号会自动回复解锁码</div>
+        </div>
+      </div>
+
+      <div class="pay-divider">
+        <div class="pay-divider-line"></div>
+        <div class="pay-divider-txt">收到解锁码后</div>
+        <div class="pay-divider-line"></div>
+      </div>
+
+      <!-- 步骤三：输入解锁码 -->
+      <div class="pay-step">
+        <div class="pay-step-title">第三步 · 输入解锁码</div>
+        <div class="pay-input-row">
+          <input class="pay-input" id="orderInput" placeholder="输入解锁码" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters">
+          <button class="pay-verify-btn" onclick="verifyOrder()">解锁</button>
+        </div>
+        <div class="pay-err" id="payErr"></div>
+      </div>
+
+      <div class="pay-hint">完全免费 · 关注即可解锁 · 感谢支持「于雷讲故事」</div>
+    </div>
+
+    <!-- 解锁成功状态 -->
+    <div class="pay-success" id="paySuccess">
+      <span class="pay-success-icon">✦</span>
+      <div class="pay-success-txt">解锁成功！</div>
+      <div class="pay-success-sub">深度报告已为你展开 🌙</div>
+    </div>
+  </div>
+</div>
 <div id="cardModal" onclick="closeCardModal(event)">
   <div class="modal-inner">
     <button class="modal-close" onclick="document.getElementById('cardModal').classList.remove('show')">×</button>
@@ -317,21 +453,6 @@
 </div>
 
 <script>
-// ── Service Worker（PWA 离线支持）──
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));
-}
-
-// ── iOS 安装提示（Safari only，非 standalone）──
-(function(){
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  const isStandalone=window.navigator.standalone;
-  const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-  if(isIOS&&!isStandalone&&isSafari){
-    setTimeout(()=>{document.getElementById('iosBanner').style.display='block';},3500);
-  }
-})();
-
 // ── 启动闪屏星点 ──
 const ss=document.getElementById('splashStars');
 for(let i=0;i<60;i++){
@@ -512,6 +633,24 @@ function showResult({n1,n2,z1,z2,lp1,lp2,total,dims,txt,fortune,title,g1,g2}){
       </div>
       <div class="fortune"><p>「 ${fortune} 」</p><cite>— 星盘箴言</cite></div>
       <button class="card-btn" onclick="showShareCard(window._lastResult)">🌙 生成专属缘分卡 · 分享给TA</button>
+
+      <!-- 付费解锁入口 -->
+      <div class="unlock-wrap">
+        <div class="unlock-title">✦ 解锁完整星盘深度报告 ✦</div>
+        <div class="unlock-sub">免费版仅显示基础配对<br>解锁后获得5大维度深度分析</div>
+        <div class="unlock-features">
+          <span class="unlock-feat">💑 深度相处指南</span>
+          <span class="unlock-feat">🔢 数字命理报告</span>
+          <span class="unlock-feat">☯️ 五行相性分析</span>
+          <span class="unlock-feat">📋 具体建议清单</span>
+          <span class="unlock-feat">🌟 名人同款配对</span>
+        </div>
+        <button class="unlock-btn" onclick="showPayModal()">🌙 关注公众号 · 免费解锁深度报告</button>
+        <div class="unlock-price">完全免费 · 关注「于雷讲故事」即可解锁</div>
+      </div>
+
+      <!-- 付费报告内容区 -->
+      <div id="paidReport"></div>
     </div>`;
   document.getElementById('result').style.display='block';
   document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
@@ -520,6 +659,214 @@ function showResult({n1,n2,z1,z2,lp1,lp2,total,dims,txt,fortune,title,g1,g2}){
     let c=0;const t=setInterval(()=>{c++;document.getElementById('rval').textContent=c;if(c>=total)clearInterval(t);},1500/total);
     document.querySelectorAll('.dfill').forEach(b=>{b.style.width=b.dataset.w+'%'});
   },120);
+}
+// ═══════════════════════════════════════════
+// 支付配置 ── 注册爱发电后替换这里
+// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════
+// 关注公众号解锁配置
+// ═══════════════════════════════════════════
+const UNLOCK_CONFIG = {
+  // 解锁暗号（公众号自动回复的内容）
+  // ★ 如需更换暗号，只改这一行即可
+  code: 'staryulei',
+  // 本地缓存 key
+  storage_key: 'zodiac_unlocked_v2',
+};
+
+// 已解锁状态
+let _isUnlocked = false;
+
+// 检查本地是否已解锁
+function checkLocalUnlock() {
+  try { return !!localStorage.getItem(UNLOCK_CONFIG.storage_key); }
+  catch { return false; }
+}
+
+// 保存解锁状态到本地
+function saveUnlocked() {
+  try { localStorage.setItem(UNLOCK_CONFIG.storage_key, '1'); }
+  catch {}
+}
+
+function showPayModal() {
+  // 已解锁则直接展示
+  if (_isUnlocked || checkLocalUnlock()) {
+    unlockReport();
+    return;
+  }
+  // 重置弹窗
+  document.getElementById('payBody').style.display = 'block';
+  document.getElementById('paySuccess').style.display = 'none';
+  document.getElementById('orderInput').value = '';
+  document.getElementById('payErr').textContent = '';
+  document.getElementById('payModal').classList.add('show');
+}
+
+function closePayModal(e) {
+  if (e.target === document.getElementById('payModal')) {
+    document.getElementById('payModal').classList.remove('show');
+  }
+}
+
+function verifyOrder() {
+  const input = document.getElementById('orderInput').value.trim().toUpperCase();
+  const errEl = document.getElementById('payErr');
+
+  if (!input) {
+    errEl.textContent = '请输入解锁码';
+    return;
+  }
+
+  if (input === UNLOCK_CONFIG.code.toUpperCase()) {
+    // 暗号正确，保存并解锁
+    saveUnlocked();
+    _isUnlocked = true;
+    errEl.textContent = '';
+    showPaySuccess();
+  } else {
+    errEl.textContent = '解锁码不正确，请关注公众号「于雷讲故事」发送「大吉大利」获取解锁码';
+    // 轻微抖动提示
+    const input_el = document.getElementById('orderInput');
+    input_el.style.borderColor = '#f08080';
+    setTimeout(() => { input_el.style.borderColor = ''; }, 1500);
+  }
+}
+
+function showPaySuccess() {
+  document.getElementById('payBody').style.display = 'none';
+  document.getElementById('paySuccess').style.display = 'block';
+  setTimeout(() => {
+    document.getElementById('payModal').classList.remove('show');
+    unlockReport();
+  }, 1500);
+}
+
+
+// ═══════════════════════════════════════════
+
+const DEEP_GUIDE={火火:{conflict:'争强好胜是你们的最大隐患。两人都想主导，都不愿先低头，一旦开战容易两败俱伤。最常见的导火索是「谁说了算」和「谁更努力」。',communicate:'不要在愤怒中沟通，冷却期非常重要。先各自冷静1小时，再用「我感受到…」而非「你总是…」的方式开口，效果会截然不同。',love_language:'行动胜于言语。一次惊喜旅行、一顿精心准备的晚餐，胜过一千句我爱你。',fatal_attraction:'你们的吸引力来自彼此身上那股「劲」——对生活的热情、对目标的执着、还有眼睛里那种不服输的光。',longterm:'长期相处需要主动创造「各自空间」。两团火靠得太近会消耗氧气，保持适度的独立性，反而让感情更持久。'},火风:{conflict:'风象的「理性退场」最伤火象的心。火象在争吵时需要情绪回应，风象却习惯用沉默或逻辑处理，这种错位很容易升级矛盾。',communicate:'风象要先「接住」情绪再讲道理，哪怕只是「我知道你很难受」，也能让火象平静一半。火象则要给风象独处思考的时间，不要追问。',love_language:'风象用语言表达爱意；火象用行动制造惊喜，让风象感受到被重视的温度。',fatal_attraction:'火象崇拜风象的智识与灵动；风象迷恋火象的热情与果敢。互相仰望，是你们的底色。',longterm:'给彼此足够的自由度是长久的秘诀。互不束缚，却在终点等待对方，这段感情会越来越深。'},火土:{conflict:'节奏不同是最大的张力。火象想「现在就去做」，土象想「再计划计划」，这种速度差会让火象抓狂、土象焦虑。',communicate:'火象要学会给土象决策时间，别催；土象要学会给火象正面反馈，「你的想法不错，我们再完善一下」比「这不现实」有效一百倍。',love_language:'火象让土象感受到「被珍视」；土象让火象知道「有人兜底」，这是他们最需要的安全感。',fatal_attraction:'「我带你飞，你帮我落地」——这是你们之间最美的默契。',longterm:'学会欣赏对方的不同，而非试图改变。互相补充才是这段关系最大的价值。'},火水:{conflict:'情绪表达方式的鸿沟。水象把感受藏在心里，火象把情绪写在脸上，水象觉得火象太激烈，火象觉得水象太冷漠。',communicate:'水象要练习「说出来」；火象要练习「听进去」，克制住立刻解决问题的冲动，先陪伴再建议。',love_language:'水象安静地陪伴，记住对方说过的每一个细节；火象制造温暖的仪式感，随机的惊喜是水象最感动的时刻。',fatal_attraction:'水象的深情和神秘感让火象着迷；火象的热烈和直接让水象心动，在小心翼翼的世界里遇到一个不怕受伤的人，是种解脱。',longterm:'学会解读对方的语言，而不是用自己的标准衡量对方。'},风风:{conflict:'两人都擅长逃避情感深处。争吵时都会理智分析，真正的情绪问题被包裹，积累到某天突然爆发。',communicate:'定期进行「感受check-in」：放下理性，轮流说「这段时间我心里有一件事没说……」',love_language:'语言是你们共同的爱语。写一封信、说出具体的细节，比任何行动都更打动风象的心。',fatal_attraction:'思维的共振是你们最独特的吸引力。对话时频繁出现「对对对就是这个！」的瞬间，是别的星座组合很难复制的体验。',longterm:'主动制造「不理性」的时刻。一起做一件冲动的事、一起哭一部电影——情感深度需要刻意培养。'},风土:{conflict:'风象觉得土象「太无趣」，土象觉得风象「太飘」。这种互相的不理解是矛盾根源。',communicate:'土象要对新想法保持开放；风象要给出具体计划，让土象看到落地的路径。',love_language:'风象用文字和语言表达欣赏；土象用具体的行动支持风象的想法，哪怕只是「我帮你查查资料」。',fatal_attraction:'土象是风象飘荡时看见的那盏灯；风象是土象平静生活里吹来的那阵风——带来新鲜感，打开更大的世界。',longterm:'各自保留自己的节奏，同时找到交集地带。在各自轨道上运行，却始终有引力牵连。'},风水:{conflict:'风象用「道理」处理问题，水象用「感受」处理，两套系统在沟通时经常鸡同鸭讲。',communicate:'风象要先共情再分析；水象要尝试说出需求：「我现在需要的不是建议，是陪伴。」',love_language:'风象用细心的记忆打动水象；水象用深情的陪伴温暖风象，在风象脆弱时不讲道理，只是坐在旁边。',fatal_attraction:'风象被水象的深情与直觉震撼；水象被风象的清醒与广博着迷。',longterm:'建立「情绪安全协议」：当水象情绪来临时风象不评判；当风象需要逻辑时水象不回避。'},土土:{conflict:'固执是你们共同的弱点。两人都不愿先低头，冷战可以持续很久，最后都忘了最初为什么争。',communicate:'设立一个「白旗信号」：某个约定的词语代表「我想和解，我们停战吧」。',love_language:'稳定就是最深的爱语。「每天一条晚安」「每周一次只属于两人的晚餐」——持续的仪式感，让土象感受到确定。',fatal_attraction:'你们在对方身上看到了镜像——同样的踏实、认真、把「责任」看得比「激情」更重要。',longterm:'主动打破舒适区，一起体验新事物。定期做一件「以前不会做的事」，让感情保持新鲜感。'},土水:{conflict:'水象的情绪波动让土象手足无措，土象的过于实际让水象感到不被理解。',communicate:'土象要学会「感受优先」，先问「你现在感觉怎么样」；水象要学会「需求表达」，不只说「你不懂我」，而是说「我需要你…」',love_language:'土象用长期的稳定表达爱，让水象知道「无论发生什么你都在」；水象用细腻的体贴回应爱。',fatal_attraction:'土象给了水象一个停止漂流的港湾；水象给了土象一双看见内心世界的眼睛。',longterm:'当你们能彼此翻译情感语言时，这段感情会进入非常稳定而深厚的阶段。'},水水:{conflict:'情绪共鸣是双刃剑。好的时候共振在幸福里，难过的时候也会互相放大痛苦，螺旋向下。',communicate:'争吵时需要一个人主动切换到理性模式。可以说：「我们先冷静一下，我不想两个人都陷进去。」',love_language:'被「看见」是水象最渴望的事。「我注意到你最近状态不太好」——这种细腻的觉察是最珍贵的礼物。',fatal_attraction:'灵魂共鸣。两个水象在一起，常常有「终于遇到一个懂我的人」的感受，这种感受太稀有，让人欲罢不能。',longterm:'培养独立性是长久的关键。保持适度的「你是你，我是我」，感情反而更健康。'}};
+
+const NUM_PROFILE={1:{name:'领袖数',trait:'独立·开创·自信',love:'渴望主导权，需要被尊重。最怕被忽视或控制。',best:[1,5,7]},2:{name:'合作数',trait:'温柔·体贴·感性',love:'极度需要安全感，为爱可以付出一切，容易过度依赖。',best:[2,4,8]},3:{name:'表达数',trait:'创意·乐观·社交',love:'感情里充满活力，喜欢表达爱意，但容易三分钟热度。',best:[3,6,9]},4:{name:'稳定数',trait:'踏实·负责·务实',love:'用行动表达爱，默默为对方做很多事，但不善言语。',best:[2,4,8]},5:{name:'自由数',trait:'冒险·变化·多才',love:'需要在感情中保留个人空间，爱得热烈但容易分散注意力。',best:[1,5,7]},6:{name:'责任数',trait:'关爱·和谐·奉献',love:'天生的照顾者，把家庭放第一位，但容易在付出中迷失自己。',best:[3,6,9]},7:{name:'智慧数',trait:'深思·神秘·直觉',love:'需要灵魂契合，表面冷淡内心深情，打开心扉便是深海。',best:[1,5,7]},8:{name:'权力数',trait:'野心·实力·领导',love:'渴望与同样有力量的人相互成就，工作优先容易忽略伴侣。',best:[2,4,8]},9:{name:'博爱数',trait:'博爱·理想·包容',love:'感情里有极强同理心，但容易因过于无私忽略自己需求。',best:[3,6,9]},11:{name:'大师数·启示',trait:'直觉·敏感·洞察',love:'感情中的「心灵感应者」，能感知伴侣未说出口的情绪。',best:[2,6,11]},22:{name:'大师数·建造',trait:'务实·执行·理想',love:'把感情视为一起「建造」的事业，注重长期稳定。',best:[4,8,22]},33:{name:'大师数·疗愈',trait:'慈悲·治愈·无私',love:'天然的疗愈者，给伴侣极大安全感，但容易被消耗。',best:[6,9,33]}};
+
+const WUXING_MAP={火:'火',土:'土',风:'金',水:'水'};
+const WUXING_DB={'火火':{rel:'比和',score:82,desc:'同气相求，能量共振，感情热烈但需防耗散。'},'火土':{rel:'相生',score:90,desc:'火生土，你的热情滋养了对方的稳重，彼此成就，是命理中的吉配。'},'土火':{rel:'相生',score:90,desc:'火生土，对方的热情滋养了你的稳重，彼此成就，是命理中的吉配。'},'火金':{rel:'相克',score:62,desc:'火克金，能量方向相悖，需要有意识化解冲突，磨合期较长。'},'金火':{rel:'相克',score:62,desc:'火克金，需要有意识化解冲突，磨合期较长。'},'火水':{rel:'相克',score:58,desc:'水克火，两种能量对立，但对立中也有强烈吸引，是挑战也是成长。'},'水火':{rel:'相克',score:58,desc:'水克火，两种能量对立，对立中也有强烈吸引，是挑战也是成长。'},'土土':{rel:'比和',score:80,desc:'同气相求，踏实稳重，感情扎实但需防止过于平淡。'},'土金':{rel:'相生',score:91,desc:'土生金，你的稳定孕育了对方的灵动，是五行中最佳滋养关系之一。'},'金土':{rel:'相生',score:91,desc:'土生金，对方的稳定孕育了你的灵动，是五行中最佳滋养关系之一。'},'土水':{rel:'相克',score:65,desc:'土克水，有控制与被控制的隐患，需要双方建立充分的信任与尊重。'},'水土':{rel:'相克',score:65,desc:'土克水，有控制与被控制的隐患，需建立充分信任与尊重。'},'金金':{rel:'比和',score:84,desc:'同气相求，思维契合，沟通顺畅，感情轻盈自在。'},'金水':{rel:'相生',score:93,desc:'金生水，你的智慧流向了对方的深情，是五行中最能滋养灵魂的组合。'},'水金':{rel:'相生',score:93,desc:'金生水，对方的智慧流向了你的深情，是五行中最能滋养灵魂的组合。'},'水水':{rel:'比和',score:85,desc:'同气相求，情感深邃，心灵共鸣，需防情绪互相放大。'}};
+
+const ADVICE_DB={火火:{date:['极限运动或户外冒险（攀岩、滑翔、潜水）','音乐节或现场演出，共同感受能量爆发','说走就走的短途旅行，不提前计划，临时决定目的地'],express:['在对方做到某件事时立刻说出「你今天真的很厉害」','帮对方完成一件他一直拖着的事','写一张便条放在对方包里，简短但真诚'],makeup:['冷静期结束后，发一个你们共同喜欢的表情包破冰','说「我那天的方式不对，但我在乎这段关系」','用一个具体行动而非道歉——订一顿他喜欢的餐厅'],avoid:['不要在情绪激动时做任何重大决定','不要用沉默惩罚对方','不要把「赢得争吵」当成目标']},火风:{date:['参加讲座或展览，边看边聊，激发思想碰撞','尝试一个你们都不擅长的新事物，共同经历笨拙感','自驾游，一个开车，一个选音乐和聊天'],express:['风象明确说出「我爱你是因为…」，具体且真诚','火象为风象解决一个他一直担心的实际问题','一起写下「我们的100件想做的事」清单'],makeup:['风象先发消息「我需要冷静了一下，现在可以聊了」','火象忍住不追问，等风象主动回来','和好后一起做一件小事，用行动重建连结'],avoid:['风象不要在火象情绪激动时讲道理','火象不要把风象需要独处解读为「不在乎我」','不要回避「我们的感情走向」这个话题']},火土:{date:['一起做一道复杂的菜，火象负责创意，土象负责执行','看一部需要动脑的电影，然后辩论剧情','去土象选的目的地，但加入一个火象提议的「意外环节」'],express:['土象每周说出「你最近做的某件事让我很安心」','火象在土象犹豫时说「不管结果怎样，我支持你」','一起制定「一年计划」，把热情和踏实结合'],makeup:['土象主动做一个具体的和解行动，比如准备对方爱吃的食物','火象给土象足够时间，不要催「你到底原谅我了没」','约定争吵24小时内必须谈开，不允许冷战超过一天'],avoid:['不要用各自标准评判对方节奏','土象不要总用「这不现实」打断热情','火象不要在土象没准备好时强行推进重大决定']},火水:{date:['一起看一场情绪浓烈的艺术展或话剧','深夜散步，聊各自最深的一个秘密','一起做公益，共同体验「给予」的感受'],express:['火象在水象沉默时，只是坐在旁边，不问原因','水象鼓起勇气说出「我最近一直想告诉你…」','约定每月一次「无手机的整晚」，只有彼此'],makeup:['水象先写下来，再开口，不容易被情绪打断','火象控制音量，水象对噪音极度敏感','和好后给彼此一个长拥抱，身体接触对水象疗愈效果远大于言语'],avoid:['不要在深夜处理重大情感问题','火象不要把水象的退缩解读为不爱','水象不要把感受全部藏起来']},风风:{date:['参加辩论或知识竞赛活动，享受思维对抗的快感','一起读同一本书，然后交换读书笔记','去一个陌生城市，不做攻略，跟着感觉走'],express:['写一封「分析你为什么适合我」的信','认真追问对方说出的想法的细节，表示真正在听','定期问「你现在最想实现的一件事是什么，我能帮上什么」'],makeup:['用文字而非语音和解，写字时更能表达真实想法','提出具体的「改变方案」而非只是道歉','和好后做一件新鲜的事，打破「争吵—和好—重复」的循环'],avoid:['不要把所有矛盾都理性化处理','不要回避「我们的感情里有什么让我不舒服」的对话','不要在感情陷入舒适区时停止探索对方']},风土:{date:['一起参观博物馆，土象讲历史，风象讲联想','尝试一个土象从没做过的事（风象策划）','一起种一盆植物，用长期陪伴建立连结'],express:['风象认真倾听土象讲日常细节，不要显出不耐烦','土象把心里的感谢直接说出来，别只放在心里','一起制定「下个月要一起做的三件事」'],makeup:['土象用行动表示「没事了」，比如帮风象做一件具体的事','风象不要在土象还没消化时又提出新的「感情问题」','各自冷静2小时再重新聊'],avoid:['风象不要嘲笑土象的「守旧」','土象不要否定风象「不切实际」的想法','不要因为节奏不同就认为对方不投入']},风水:{date:['深夜长谈，聊梦想、童年、害怕的事','去海边或湖边，自然水环境让水象放松','一起做需要安静专注的事，比如拼图、调酒、画画'],express:['风象记住水象说过的每一个细节，在意想不到时提起来','水象在感受涌上来时说出「我现在感觉…因为…」','每天睡前互发「今天让我想到你的一刻是…」'],makeup:['水象先写下来，再开口','风象不要急着给解决方案，先说「我知道这对你来说很难」','和好后给彼此「只是在一起不做任何事」的时间'],avoid:['风象不要把水象的沉默当成问题','水象不要把风象的理性当成冷漠','不要让「我不知道该怎么说」成为回避借口']},土土:{date:['一起规划一次详细旅行，规划过程本身就是约会','参加烹饪课或手工课，共同完成一件作品','重访一个有特殊意义的地方，用仪式感强化感情'],express:['每年在纪念日写一封信，记录对方让你感动的具体时刻','帮对方处理一件他一直头疼的事','约定每周一次「我最近在想什么」的深度对话'],makeup:['争吵后不超过24小时必须谈开','主动迈出第一步，做一顿饭、发一个善意的消息','和好后花时间重新「确认」彼此，不要立刻回到正常状态'],avoid:['不要用沉默作为武器','不要让「稳定」变成「停止成长」','不要假设对方「懂你」，重要感受还是要说出口']},土水:{date:['一起看一部情感细腻的电影，看完聊各自感受','去菜市场一起买菜做饭，日常里的仪式感','水象策划一次有点不一样的约会，让土象体验被照顾的感觉'],express:['土象在水象低落时，不给建议，只说「我在」','水象具体说出「你最近做的某件事让我很感动，是因为…」','一起建立一个「专属仪式」，哪怕只是每天睡前互道晚安'],makeup:['土象主动打破沉默，用一个实际行动表示「我想好了」','水象和好时不要压抑泪水，情绪流动有疗愈效果','约一次「只聊开心的事」，用正向体验覆盖负面记忆'],avoid:['土象不要在水象情绪来临时立刻切换到解决问题模式','水象不要用「你不懂我」关闭对话通道','不要让「我以为你知道」代替真实表达']},水水:{date:['去一个安静有氛围的地方，单纯待在一起，不需要做任何事','一起写日记，写完交换看','一起做一件需要勇气的事，帮彼此跨越舒适区'],express:['感受到对方情绪变化时，主动说「你今天好像有些不一样，怎么了」','用实物传达情感：一张手写的卡片、一本对你意义重大的书','睡前说出「今天你让我感到最温暖的一刻是…」'],makeup:['给彼此单独的情绪消化时间，再重新聚在一起','选择安静环境，避免外部干扰','和好后不要立刻谈「我们以后怎么避免」，先让情绪落地'],avoid:['不要在两人情绪都很低落时处理感情问题','不要让「我们太相似」变成「不需要沟通」','不要忽视「我们两个都陷进去了」的信号']}};
+
+const CELEB_DB={'白羊座狮子座':[{names:'维多利亚×贝克汉姆',note:'火象相遇，激情与意志力并存，携手经营家庭与事业'}],'金牛座处女座':[{names:'碧昂斯（处女）× Jay-Z（射手）',note:'土象稳重相遇，低调深沉，经历风雨后更坚固'}],'双子座天秤座':[{names:'约翰·肯尼迪（双子）× 杰奎琳（天秤）',note:'风象配风象，优雅、智慧，令世界瞩目的组合'}],'天秤座双子座':[{names:'王菲（天秤）× 谢霆锋（双子）',note:'风象相遇，才华横溢，感情轰轰烈烈'}],'巨蟹座天蝎座':[{names:'黛安娜王妃（巨蟹）× 多迪（天蝎）',note:'水象深情，感情强烈深沉，灵魂共鸣'}],'天蝎座双鱼座':[{names:'约翰尼·德普（双子）× 薇诺娜·瑞德（天蝎）',note:'水象灵魂共鸣，深邃而迷人'}],'摩羯座金牛座':[{names:'米歇尔×巴拉克·奥巴马',note:'土象的坚实，支撑起最动人的伴侣故事'}],'水瓶座天秤座':[{names:'贾斯汀·汀布莱克（水瓶）× 杰西卡·贝尔（天秤）',note:'风象默契，共同成长的自由灵魂'}]};
+const CELEB_EL={'火火':[{names:'安吉丽娜·朱莉（双子）× 布拉德·彼特（射手）',note:'风助火势，才华与魅力的完美碰撞，轰轰烈烈'},{names:'维多利亚×贝克汉姆',note:'火象意志，携手成就传奇'}],'火风':[{names:'约翰·列侬（天秤）× 小野洋子（水瓶）',note:'思想共鸣，携手改变世界的传奇搭档'}],'土水':[{names:'米歇尔×巴拉克·奥巴马',note:'稳健与深情的结合，书写最美的爱情故事'}],'水水':[{names:'黛安娜王妃（巨蟹）× 多迪（天蝎）',note:'水象灵魂共鸣，深情而动人'}],'土土':[{names:'比尔·盖茨×梅琳达',note:'脚踏实地，共同建造改变世界的事业与家庭'}],'风风':[{names:'约翰·肯尼迪×杰奎琳',note:'优雅与智慧的传世组合'},{names:'贾斯汀·汀布莱克×杰西卡·贝尔',note:'风象默契，共同成长'}],'风土':[{names:'宋慧乔（处女）× 宋仲基（射手）',note:'互补相生，细腻与活力的碰撞'}],'火水':[{names:'泰勒·斯威夫特（射手）× 多位水象恋人',note:'水火交融，强烈的情感碰撞，灵感迸发'}]};
+
+function getDeepGuide(el1,el2){return DEEP_GUIDE[el1+el2]||DEEP_GUIDE[el2+el1]||DEEP_GUIDE['土水'];}
+function getWuxing(el1,el2){const w1=WUXING_MAP[el1]||el1,w2=WUXING_MAP[el2]||el2;const k=w1+w2;return WUXING_DB[k]||{rel:'中和',score:75,desc:'五行能量中和，相处平稳，需要双方主动创造深度连结。'};}
+function getAdvice(el1,el2){return ADVICE_DB[el1+el2]||ADVICE_DB[el2+el1]||ADVICE_DB['土水'];}
+function getCeleb(z1,z2){const k1=z1.n+z2.n,k2=z2.n+z1.n;if(CELEB_DB[k1])return CELEB_DB[k1];if(CELEB_DB[k2])return CELEB_DB[k2];return CELEB_EL[z1.el+z2.el]||CELEB_EL[z2.el+z1.el]||[{names:'王菲（天秤）× 窦唯（摩羯）',note:'东方星盘里最传奇的灵魂相遇，彼此成就，各自绽放'},{names:'邓丽君（双子）× 多段深情',note:'风象的自由与深情，让每段故事都成为传奇'}];}
+
+// 当前激活的建议标签
+let _adviceTab = 'date';
+
+function switchAdviceTab(tab){
+  _adviceTab=tab;
+  document.querySelectorAll('.advice-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.querySelectorAll('.advice-list').forEach(l=>l.classList.toggle('show',l.id==='advice_'+tab));
+}
+
+function unlockReport(){
+  const r=window._lastResult;
+  if(!r)return;
+  const {n1,n2,z1,z2,lp1,lp2}=r;
+
+  // 隐藏解锁按钮
+  document.querySelector('.unlock-wrap').style.display='none';
+
+  const guide=getDeepGuide(z1.el,z2.el);
+  const wx=getWuxing(z1.el,z2.el);
+  const adv=getAdvice(z1.el,z2.el);
+  const celeb=getCeleb(z1,z2);
+  const np1=NUM_PROFILE[lp1]||NUM_PROFILE[9];
+  const np2=NUM_PROFILE[lp2]||NUM_PROFILE[9];
+  const numCompat=(np1.best.includes(lp2)||np2.best.includes(lp1))?'高度契合':(np1.best.includes(lp2-1)||np1.best.includes(lp2+1))?'相互补充':'需要磨合';
+
+  const advTabs=['date','express','makeup','avoid'];
+  const advLabels={date:'💑 约会方式',express:'💬 表达爱意',makeup:'🕊️ 和好方式',avoid:'⚠️ 需要避免'};
+
+  const advHTML=`
+    <div class="advice-tab-row">
+      ${advTabs.map(t=>`<div class="advice-tab ${t==='date'?'active':''}" data-tab="${t}" onclick="switchAdviceTab('${t}')">${advLabels[t]}</div>`).join('')}
+    </div>
+    ${advTabs.map(t=>`
+      <div class="advice-list ${t==='date'?'show':''}" id="advice_${t}">
+        ${(adv[t]||[]).map(item=>`<div class="advice-item"><div class="advice-dot"></div><p>${item}</p></div>`).join('')}
+      </div>`).join('')}`;
+
+  const celebHTML=celeb.map(c=>`
+    <div class="celeb-item">
+      <span class="celeb-star">⭐</span>
+      <div><div class="celeb-names">${c.names}</div><div class="celeb-note">${c.note}</div></div>
+    </div>`).join('');
+
+  document.getElementById('paidReport').innerHTML=`
+
+    <!-- 一、深度相处指南 -->
+    <div class="pr-section">
+      <div class="pr-title"><span class="pr-title-icon">💑</span>深度相处指南</div>
+      <div class="pr-text"><b>最容易引发矛盾：</b><br>${guide.conflict}</div>
+      <div class="pr-divider"></div>
+      <div class="pr-text"><b>最佳沟通方式：</b><br>${guide.communicate}</div>
+      <div class="pr-divider"></div>
+      <div class="pr-text"><b>各自的爱之语言：</b><br>${guide.love_language}</div>
+      <div class="pr-divider"></div>
+      <div class="pr-text"><b>致命吸引力：</b><br>${guide.fatal_attraction}</div>
+      <div class="pr-divider"></div>
+      <div class="pr-text"><b>长期相处秘诀：</b><br>${guide.longterm}</div>
+    </div>
+
+    <!-- 二、数字命理报告 -->
+    <div class="pr-section">
+      <div class="pr-title"><span class="pr-title-icon">🔢</span>数字命理深度报告</div>
+      <div class="num-grid">
+        <div class="num-card">
+          <div class="num-val">${lp1}</div>
+          <div class="num-name">${np1.name}</div>
+          <div class="num-trait">${np1.trait}</div>
+        </div>
+        <div class="num-card">
+          <div class="num-val">${lp2}</div>
+          <div class="num-name">${np2.name}</div>
+          <div class="num-trait">${np2.trait}</div>
+        </div>
+      </div>
+      <div class="num-compat-badge">数字配对：${numCompat}</div>
+      <div class="pr-text"><b>${n1}（${lp1}号·${np1.name}）：</b><br>${np1.love}</div>
+      <div class="pr-divider"></div>
+      <div class="pr-text"><b>${n2}（${lp2}号·${np2.name}）：</b><br>${np2.love}</div>
+    </div>
+
+    <!-- 三、五行相性分析 -->
+    <div class="pr-section">
+      <div class="pr-title"><span class="pr-title-icon">☯️</span>五行相性分析</div>
+      <div class="wuxing-badge">
+        <div class="wuxing-rel">${WUXING_MAP[z1.el]||z1.el} ${wx.rel} ${WUXING_MAP[z2.el]||z2.el}</div>
+        <div class="wuxing-score">五行契合指数 ${wx.score} 分</div>
+      </div>
+      <div class="pr-text">${wx.desc}</div>
+    </div>
+
+    <!-- 四、具体建议清单 -->
+    <div class="pr-section">
+      <div class="pr-title"><span class="pr-title-icon">📋</span>专属相处建议清单</div>
+      ${advHTML}
+    </div>
+
+    <!-- 五、名人同款配对 -->
+    <div class="pr-section">
+      <div class="pr-title"><span class="pr-title-icon">🌟</span>名人同款星座配对</div>
+      <div class="pr-text" style="margin-bottom:10px">历史上与你们相同星座组合的著名情侣：</div>
+      ${celebHTML}
+    </div>`;
+
+  document.getElementById('paidReport').style.display='block';
+  document.getElementById('paidReport').scrollIntoView({behavior:'smooth',block:'start'});
 }
 </script>
 </body>
